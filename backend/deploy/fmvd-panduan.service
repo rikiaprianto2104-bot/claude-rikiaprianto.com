@@ -1,0 +1,25 @@
+[Unit]
+Description=API akses Panduan Claude AI x Meta Ads (kode akses sekali pakai)
+After=network.target
+
+[Service]
+Type=simple
+User=fmvd-panduan
+Group=fmvd-panduan
+WorkingDirectory=/opt/fmvd-panduan
+EnvironmentFile=/etc/fmvd-panduan.env
+ExecStart=/usr/bin/python3 /opt/fmvd-panduan/panduan_api.py
+Restart=on-failure
+# Database dan isi terkunci hanya terbaca pemiliknya.
+UMask=0077
+RestartSec=3
+
+# Pengerasan: layanan ini hanya perlu menulis ke folder datanya sendiri.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/fmvd-panduan
+
+[Install]
+WantedBy=multi-user.target

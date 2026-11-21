@@ -9,6 +9,8 @@ import BlogPost from './pages/BlogPost';
 import KelasFutureMakers from './pages/KelasFutureMakers';
 import KelasBelajarAI from './pages/KelasBelajarAI';
 import KelasExplorer from './pages/KelasExplorer';
+import PanduanClaudeMetaAds from './pages/PanduanClaudeMetaAds';
+import BuatKodePanduan from './pages/BuatKodePanduan';
 import PendaftaranKelasExplorer from './pages/PendaftaranKelasExplorer';
 import BuatInvoiceExplorer from './pages/BuatInvoiceExplorer';
 import { InvoiceKode, CekKode } from './pages/TautanKode';
@@ -48,6 +50,11 @@ function App() {
             />
             {/* Kelas Explorer: kelas 4 pertemuan, harga promo dengan hitung mundur. */}
             <Route path="/blog/kelas-explorer" element={<KelasExplorer />} />
+            {/* Panduan Claude AI x Meta Ads: sebagian isinya terkunci kode akses (server). */}
+            <Route
+              path="/blog/integrasi-claude-ai-meta-ads-facebook-ads"
+              element={<PanduanClaudeMetaAds />}
+            />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/research" element={<Research />} />
@@ -63,6 +70,8 @@ function App() {
             {/* Kelas Explorer: invoice berbasis database, tautan pendek, dan
                 halaman tujuan QR. Terpisah dari invoice kelas lain di atas. */}
             <Route path="/buat-invoice-explorer" element={<BuatInvoiceExplorer />} />
+            {/* Tautan tersembunyi pengelola: membuat kode akses sekali pakai Panduan. */}
+            <Route path="/buat-kode-panduan" element={<BuatKodePanduan />} />
             {/* Satu bentuk alamat untuk dua kelas; TautanKode memilah lewat
                 awalan kodenya (EXP- Explorer, LJT- Lanjutan). */}
             <Route path="/invoice/:kode" element={<InvoiceKode />} />

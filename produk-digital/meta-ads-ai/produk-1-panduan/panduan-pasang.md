@@ -26,7 +26,7 @@ Halaman, Instagram, dan akun iklan harus berada di **satu Portofolio Bisnis**. I
 3. Menu **Akun**: tambahkan **Halaman**, **Akun Instagram**, dan **Akun iklan**.
 4. Di akun iklan, pasang **metode pembayaran**. Zona waktu dan mata uang tidak bisa diubah nanti, jadi periksa.
 
-![Pengaturan Bisnis: menu Akun (Halaman, Akun iklan, Akun Instagram) dan Aset bisnis di sebelah kanan, semuanya satu portofolio](gambar/01-pengaturan-bisnis.png)
+![Pengaturan Bisnis: menu Akun (Halaman, Akun iklan, Akun Instagram) dan Aset bisnis di sebelah kanan, semuanya satu portofolio](gambar/01-pengaturan-bisnis.jpg)
 
 **Selesai kalau:** di **Pengguna → Orang → nama Anda**, bagian **Aset bisnis** menampilkan Halaman Facebook dan Akun iklan di bawah portofolio yang sama.
 

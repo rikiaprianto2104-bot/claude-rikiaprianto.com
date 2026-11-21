@@ -189,6 +189,26 @@ export const geoPaper = {
 
 export const blogPosts = [
   {
+    id: 7,
+    slug: 'integrasi-claude-ai-meta-ads-facebook-ads',
+    title:
+      'Iklan Facebook & Instagram Dikerjakan Claude AI: Cara Menghubungkan Claude ke Meta Ads dalam 4 Langkah',
+    metaTitle:
+      'Cara Integrasi Claude AI ke Meta Ads (Facebook Ads) — Panduan 4 Langkah dengan Gambar',
+    excerpt:
+      'Panduan bergambar menghubungkan Claude AI ke Meta Ads (Facebook dan Instagram Ads) lewat konektor, lalu menyerahkan penyusunan kampanye kepada Claude. Semua dibuat dalam keadaan jeda sampai Anda menyetujui. Berkas sistem dan prompt siap tempel tersedia Rp29.000.',
+    date: 'Nov 21, 2026',
+    dateISO: '2026-11-21',
+    readTime: '8 min read',
+    tag: 'AI & Meta Ads',
+    image: '/assets/blog-claude-meta-ads.jpg',
+    keywords: ['Claude AI Meta Ads', 'Facebook Ads AI', 'MCP Meta Ads', 'iklan otomatis AI'],
+    author: {
+      name: 'Riki MarkeThink',
+      role: 'AI Marketing Strategist',
+    },
+  },
+  {
     id: 6,
     slug: 'riset-geo-generative-engine-optimization-jurnal-kdd-2024',
     title:

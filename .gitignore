@@ -134,3 +134,4 @@ produk-digital/**/brief.json
 produk-digital/**/hasil-peluncuran.json
 produk-digital/**/__pycache__/
 produk-digital/**/dist/
+backend/_konten_panduan/
