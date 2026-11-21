@@ -186,7 +186,7 @@ export const panduanMetaAds = {
       },
       {
         judul: 'Pilih folder',
-        teks: 'Klik nama folder di bagian bawah, lalu pilih folder Iklan-Saya (hasil ekstrak) dan klik Select Folder.',
+        teks: 'Klik nama folder di bagian bawah, lalu pilih folder Iklan-Saya (file ini bisa Anda dapatkan dari admin setelah selesai melakukan transfer) dan klik Select Folder.',
         src: `${G}/l5-02-pilih-folder.jpg`,
         alt: 'Jendela memilih folder Iklan-Saya',
       },

@@ -42,6 +42,14 @@ def ganti(im, kotak, teks, ukuran, warna=HITAM, x=None, bg=None, tebal=False, ga
     return tx + d.textlength(teks, font=f)
 
 
+def samar(im, kotak, blok=7):
+    """Mosaik (bukan blur halus, supaya angka benar-benar tidak terbaca)."""
+    x0, y0, x1, y1 = kotak
+    bagian = im.crop(kotak)
+    kecil = bagian.resize((max(1, (x1 - x0) // blok), max(1, (y1 - y0) // blok)), Image.BILINEAR)
+    im.paste(kecil.resize(bagian.size, Image.NEAREST), (x0, y0))
+
+
 def simpan(im, nama, potong=None):
     if potong:
         im = im.crop(potong)
@@ -113,6 +121,9 @@ def main():
     ganti(im, (614, 383, 800, 413), "5120987654321098", 19, HITAM, x=618, bg=putih)
     ganti(im, (434, 482, 612, 512), "206914300654321", 19, HITAM, x=438, bg=putih)
     ganti(im, (614, 482, 800, 512), "206914300654321", 19, HITAM, x=618, bg=putih)
+    # ID tetap disamarkan sebagian (separuh belakang), walau angkanya sudah contoh.
+    for k in [(700, 337, 800, 367), (700, 383, 800, 413), (524, 482, 612, 512), (700, 482, 800, 512)]:
+        samar(im, k)
     simpan(im, "l5-04-hasil.jpg", potong=(0, 0, 1600, 565))
 
     # Pengaturan Bisnis (Langkah 1): email dan nama orang lain diganti.
