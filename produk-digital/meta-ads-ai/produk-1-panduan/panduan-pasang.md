@@ -132,7 +132,7 @@ Di tab **Code**, klik **Buat baru**.
 ![Sesi baru di tab Code](gambar/l5-01-chat-baru.jpg)
 
 ### 4.2 · Pilih folder
-Klik nama folder di bagian bawah, lalu pilih folder **Iklan-Saya** (hasil ekstrak) dan klik **Select Folder**.
+Klik nama folder di bagian bawah, lalu pilih folder **Iklan-Saya** (file ini bisa Anda dapatkan dari admin setelah selesai melakukan transfer) dan klik **Select Folder**.
 
 ![Jendela memilih folder Iklan-Saya](gambar/l5-02-pilih-folder.jpg)
 
