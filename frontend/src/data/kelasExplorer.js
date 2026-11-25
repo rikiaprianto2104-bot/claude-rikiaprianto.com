@@ -1,7 +1,7 @@
 import { kelasLanjutan } from './kelasLanjutan';
 
 /**
- * Data landing & pendaftaran Kelas Explorer (batch Desember 2026).
+ * Data landing & pendaftaran Kelas Explorer (batch Januari 2027).
  *
  * Kelas Explorer berdiri sendiri: satu kelas, 4 pertemuan, pembayaran hanya
  * lunas (tanpa cicilan, tanpa kode referral, tanpa pendaftaran banyak anak).
@@ -22,19 +22,19 @@ export const kelasExplorer = {
   usia: { min: 7, max: 15 },
   kuota: 10,
   jumlahPertemuan: 4,
-  hari: 'Sabtu dan Minggu',
+  hari: 'Minggu',
   jam: '15.00 WIB',
   // Hari pertama kelas, dipakai di judul, pesan WhatsApp, dan data terstruktur.
-  mulai: '2026-12-12',
-  mulaiLabel: '12 Desember 2026',
-  selesai: '2026-12-20',
+  mulai: '2027-01-10',
+  mulaiLabel: '10 Januari 2027',
+  selesai: '2027-01-31',
   lokasi: 'Offline Yogyakarta',
   harga: { normal: 750000, promo: 599000 },
-  // Akhir hari Jumat 11 Desember 2026, waktu Yogyakarta (WIB), sehari sebelum kelas mulai.
+  // Akhir hari Jumat 11 Desember 2026, waktu Yogyakarta (WIB).
   promoSampai: '2026-12-11T23:59:59+07:00',
   promoSampaiLabel: '11 Desember 2026',
   jadwal: [
-    { bulan: 'Desember 2026', tanggal: [12, 13, 19, 20] },
+    { bulan: 'Januari 2027', tanggal: [10, 17, 24, 31] },
   ],
   pertemuan: [
     {
@@ -80,7 +80,7 @@ export const kelasExplorer = {
     },
     {
       q: 'Kapan jadwal kelasnya?',
-      a: 'Empat pertemuan dalam dua akhir pekan: 12, 13, 19, dan 20 Desember 2026 (Sabtu dan Minggu). Semua pertemuan pukul 15.00 WIB. Alamat lengkap dikirimkan lewat WhatsApp setelah pendaftaran dikonfirmasi.',
+      a: 'Empat pertemuan setiap hari Minggu: 10, 17, 24, dan 31 Januari 2027. Semua pertemuan pukul 15.00 WIB. Alamat lengkap dikirimkan lewat WhatsApp setelah pendaftaran dikonfirmasi.',
     },
     {
       q: 'Berapa jumlah anak dalam satu kelas?',
@@ -117,7 +117,7 @@ export const kelasExplorer = {
   },
 };
 
-/** Jadwal dalam kalimat, mis. "12, 13, 19, dan 20 Desember 2026". */
+/** Jadwal dalam kalimat, mis. "10, 17, 24, dan 31 Januari 2027". */
 export const teksJadwal = () =>
   kelasExplorer.jadwal
     .map((b) => {

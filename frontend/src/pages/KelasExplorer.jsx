@@ -186,7 +186,7 @@ const KelasExplorer = () => {
         },
         hasCourseInstance: {
           '@type': 'CourseInstance',
-          name: 'Kelas Explorer batch Desember 2026',
+          name: 'Kelas Explorer batch Januari 2027',
           courseMode: 'Offline',
           startDate: kelas.mulai,
           endDate: kelas.selesai,
@@ -386,7 +386,7 @@ const KelasExplorer = () => {
             hargaNormal={kelas.harga.normal}
             harga={promo.harga}
             durasi={`${kelas.jumlahPertemuan} pertemuan · bayar lunas`}
-            rincian={`${kelas.hari} · ${kelas.jam} · mulai ${kelas.mulaiLabel}`}
+            rincian={`Setiap ${kelas.hari} · ${kelas.jam} · mulai ${kelas.mulaiLabel}`}
             tombol={{ label: 'Daftar Kelas Explorer', to: LINK_FORMULIR, onKlik: () => handleDaftar('kartu_harga') }}
             catatanKuota={`Kelas kecil, maks ${kelas.kuota} anak`}
             fitur={[
@@ -399,7 +399,7 @@ const KelasExplorer = () => {
             ]}
             jadwal={kelas.jadwal}
             jadwalAwalTerbuka
-            catatanJadwal={`Belajar ${kelas.hari}, pukul ${kelas.jam}, selama dua akhir pekan. Alamat lengkap dikirim lewat WhatsApp setelah pendaftaran dikonfirmasi.`}
+            catatanJadwal={`Belajar setiap ${kelas.hari}, pukul ${kelas.jam}, empat pekan berturut-turut. Alamat lengkap dikirim lewat WhatsApp setelah pendaftaran dikonfirmasi.`}
           />
 
           <KartuPaketKelas
