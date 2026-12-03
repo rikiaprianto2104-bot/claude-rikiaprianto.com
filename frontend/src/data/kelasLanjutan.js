@@ -462,3 +462,36 @@ export const hargaNormalPerAnak = (kelasId) => {
 };
 
 export const rupiah = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
+
+/**
+ * Pilihan paket Kelas Creator:
+ *  - Paket Regular: biaya kelas saja.
+ *  - Paket Premium: biaya kelas + langganan AI paket MAX selama satu semester
+ *    (Rp199.000 x 5 bulan, Januari – Mei 2027), jadi kuota AI anak bertambah.
+ * Tambahan Premium tidak ikut potongan apa pun: promo gelombang, alumni,
+ * saudara, dan referral hanya berlaku untuk biaya kelasnya.
+ */
+export const paketCreator = {
+  regular: { id: 'regular', nama: 'Paket Regular' },
+  premium: {
+    id: 'premium',
+    nama: 'Paket Premium',
+    untukKelas: ['creator'],
+    hargaBulanan: 199000,
+    bulan: 5,
+    rentang: 'Januari – Mei 2027',
+    ringkas: 'Termasuk langganan AI paket MAX selama 1 semester, kuota AI anak jauh lebih banyak',
+    fitur: [
+      'Kredit AI tambahan 700 per bulan (± 350 pertanyaan atau 58 gambar)',
+      '3 tiket Game 3D per bulan',
+      '4 kali revisi game tambahan per bulan',
+      'Batas pemakaian mingguan 2× (100 → 200 kredit)',
+      'Kredit tidak hangus saat ganti bulan',
+    ],
+  },
+};
+paketCreator.premium.tambahan = paketCreator.premium.hargaBulanan * paketCreator.premium.bulan;
+
+/** Tambahan biaya Paket Premium untuk satu anak; 0 bila tidak dipilih atau kelasnya tidak mendukung. */
+export const tambahanPremium = (kelasId, premium) =>
+  premium && paketCreator.premium.untukKelas.includes(kelasId) ? paketCreator.premium.tambahan : 0;

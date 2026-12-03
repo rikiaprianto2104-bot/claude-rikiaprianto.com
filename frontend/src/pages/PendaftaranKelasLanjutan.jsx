@@ -21,10 +21,15 @@ import {
   hargaPerAnak,
   hargaNormalPerAnak,
   rupiah,
+  paketCreator,
+  tambahanPremium,
 } from '../data/kelasLanjutan';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
-const anakKosong = (kelasAwal = 'creator') => ({ nama: '', kelas: kelasAwal });
+const anakKosong = (kelasAwal = 'creator', premium = false) => ({ nama: '', kelas: kelasAwal, premium });
+
+const PREMIUM = paketCreator.premium;
+const bisaPremium = (kelasId) => PREMIUM.untukKelas.includes(kelasId);
 
 /**
  * Formulir pendaftaran.
@@ -41,11 +46,14 @@ const PendaftaranKelasLanjutan = ({ kelasAwal = null, tanpaAlumni = false }) => 
   const namaKelasAwal = kelasObjAwal ? kelasObjAwal.nama : '';
   const ringkasKelasAwal = kelasObjAwal ? kelasObjAwal.ringkas : '';
   const [lulusan, setLulusan] = useState(tanpaAlumni ? false : null);
-  const [anak, setAnak] = useState([anakKosong(kelasDefault)]);
+  const [paramUrl] = useSearchParams();
+  // Tombol "Daftar Paket Premium" di landing membawa ?paket=premium.
+  const [anak, setAnak] = useState(() => [
+    anakKosong(kelasDefault, paramUrl.get('paket') === PREMIUM.id && bisaPremium(kelasDefault)),
+  ]);
   const [namaOrangTua, setNamaOrangTua] = useState('');
   const [metode, setMetode] = useState('lunas');
   const [tersalin, setTersalin] = useState(false);
-  const [paramUrl] = useSearchParams();
   const [kodeReferral, setKodeReferral] = useState(
     () => cekReferral(paramUrl.get('ref')) || ''
   );
@@ -99,15 +107,23 @@ const PendaftaranKelasLanjutan = ({ kelasAwal = null, tanpaAlumni = false }) => 
     () =>
       anak.map((a) => {
         const kelas = data.kelas.find((k) => k.id === a.kelas);
-        const harga = hargaPerAnak(a.kelas, {
-          alumni: lulusan === true,
-          adaSaudara,
-          referral: referralMemotong,
-        });
-        const normal = hargaNormalPerAnak(a.kelas);
+        // Tambahan Premium tidak ikut potongan, jadi ditambahkan ke harga
+        // dan harga normal sama besar; selisih hematnya tidak berubah.
+        const tambahan = tambahanPremium(a.kelas, a.premium);
+        const harga =
+          hargaPerAnak(a.kelas, {
+            alumni: lulusan === true,
+            adaSaudara,
+            referral: referralMemotong,
+          }) + tambahan;
+        const normal = hargaNormalPerAnak(a.kelas) + tambahan;
+        const paket = bisaPremium(a.kelas)
+          ? ` (${tambahan ? PREMIUM.nama : paketCreator.regular.nama})`
+          : '';
         return {
           nama: a.nama,
           kelas,
+          labelKelas: `${kelas.nama}${paket}`,
           harga,
           normal,
           hemat: normal - harga,
@@ -142,7 +158,7 @@ const PendaftaranKelasLanjutan = ({ kelasAwal = null, tanpaAlumni = false }) => 
     baris.push('');
     rincian.forEach((r, i) => {
       baris.push(
-        `${i + 1}. ${r.nama || '(nama anak)'} — ${r.kelas.nama} — ${rupiah(
+        `${i + 1}. ${r.nama || '(nama anak)'} — ${r.labelKelas} — ${rupiah(
           r.harga
         )}`
       );
@@ -247,7 +263,7 @@ const PendaftaranKelasLanjutan = ({ kelasAwal = null, tanpaAlumni = false }) => 
               checked={lulusan === true}
               onChange={() => {
                 setLulusan(true);
-                setAnak((lama) => lama.map((a) => anakKosong(a.kelas)));
+                setAnak((lama) => lama.map((a) => anakKosong(a.kelas, a.premium)));
               }}
             />
             <p className="font-bold text-slate-900 dark:text-white">
@@ -482,6 +498,62 @@ const PendaftaranKelasLanjutan = ({ kelasAwal = null, tanpaAlumni = false }) => 
                   );
                 })}
               </div>
+
+              {bisaPremium(a.kelas) && (
+                <>
+                  <p className="mt-5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Pilih paket
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {[false, true].map((premium) => (
+                      <label
+                        key={String(premium)}
+                        className={`block cursor-pointer rounded-xl border-2 p-4 transition-all duration-200 ${
+                          !!a.premium === premium
+                            ? 'border-[#2563eb] bg-[#eef4ff] dark:bg-[#2563eb]/10'
+                            : 'border-slate-200 dark:border-white/10 hover:border-[#2563eb]/50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`paket-${i}`}
+                          className="sr-only"
+                          checked={!!a.premium === premium}
+                          onChange={() => ubahAnak(i, { premium })}
+                        />
+                        <span className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-bold text-slate-900 dark:text-white">
+                            {premium ? PREMIUM.nama : paketCreator.regular.nama}
+                          </span>
+                          <span className="text-sm font-bold text-[#2563eb]">
+                            {premium ? `+ ${rupiah(PREMIUM.tambahan)}` : 'Biaya kelas saja'}
+                          </span>
+                        </span>
+                        {premium ? (
+                          <>
+                            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                              Langganan AI paket MAX {PREMIUM.bulan} bulan ({PREMIUM.rentang}),{' '}
+                              {rupiah(PREMIUM.hargaBulanan)}/bulan
+                            </span>
+                            <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                              {PREMIUM.fitur.map((f) => (
+                                <li key={f} className="flex gap-1.5">
+                                  <Check size={14} className="mt-0.5 flex-shrink-0 text-[#2563eb]" />
+                                  {f}
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : (
+                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                            Semua materi dan fasilitas kelas, tanpa langganan AI tambahan
+                          </span>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -586,7 +658,7 @@ const PendaftaranKelasLanjutan = ({ kelasAwal = null, tanpaAlumni = false }) => 
               className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#2563eb]/15"
             >
               <span className="text-slate-700 dark:text-slate-200">
-                {r.nama || `Anak ke-${i + 1}`} — {r.kelas.nama}
+                {r.nama || `Anak ke-${i + 1}`} — {r.labelKelas}
               </span>
               <span className="flex items-baseline gap-2">
                 {r.hemat > 0 && (

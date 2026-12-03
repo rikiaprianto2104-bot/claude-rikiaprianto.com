@@ -22,7 +22,7 @@ import {
   Lightbulb,
   Globe,
 } from 'lucide-react';
-import { kelasLanjutan as bersama, hargaPerAnak, rupiah } from '../data/kelasLanjutan';
+import { kelasLanjutan as bersama, hargaPerAnak, rupiah, paketCreator } from '../data/kelasLanjutan';
 import HitungMundur from '../components/HitungMundur';
 import KartuPaketKelas from '../components/KartuPaketKelas';
 import { Bagian, Label, SeksiTestimoni, SeksiSuasana, SeksiKarya, pasangKanonik } from '../components/LandingKelas';
@@ -42,6 +42,8 @@ import { ambilKursi } from '../lib/lanjutanApi';
 const creator = bersama.kelas.find((k) => k.id === 'creator');
 const jadwal = bersama.jadwalKelas.creator;
 const LINK_FORMULIR = `/pendaftaran/${creator.slugForm}`;
+const PREMIUM = paketCreator.premium;
+const LINK_FORMULIR_PREMIUM = `${LINK_FORMULIR}?paket=${PREMIUM.id}`;
 const USIA = { min: 6, max: 15 };
 const pertamaLabel = `${jadwal[0].tanggal[0]} ${jadwal[0].bulan}`;
 const URL_HALAMAN = 'https://rikiaprianto.com/blog/kelas-creator';
@@ -67,7 +69,7 @@ const faq = [
   },
   {
     q: 'Berapa biaya Kelas Creator dan bisakah dicicil?',
-    a: `Harga normal ${rupiah(creator.harga.normal)} per semester (${creator.jumlahPertemuan} pertemuan). Selama gelombang pendaftaran sampai ${bersama.gelombang[1].labelSelesai}, harganya ${rupiah(creator.harga.gelombang)}. Bisa dibayar lunas atau dicicil ${bersama.cicilan.jumlah} kali tanpa bunga.`,
+    a: `Harga normal ${rupiah(creator.harga.normal)} per semester (${creator.jumlahPertemuan} pertemuan). Selama gelombang pendaftaran sampai ${bersama.gelombang[1].labelSelesai}, harga Paket Regular ${rupiah(creator.harga.gelombang)}. Ada juga Paket Premium ${rupiah(creator.harga.gelombang + PREMIUM.tambahan)}: isi kelasnya sama, ditambah langganan AI paket MAX selama ${PREMIUM.bulan} bulan (${rupiah(PREMIUM.hargaBulanan)}/bulan) supaya kuota AI anak lebih banyak. Keduanya bisa dibayar lunas atau dicicil ${bersama.cicilan.jumlah} kali tanpa bunga.`,
   },
   {
     q: 'Kapan jadwal kelasnya?',
@@ -334,18 +336,18 @@ const KelasCreator = () => {
         <div className="mx-auto max-w-3xl text-center">
           <Label>Biaya Kelas</Label>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-4xl">
-            Satu Semester, Bisa Dicicil {bersama.cicilan.jumlah}x
+            Pilih Paket Regular atau Paket Premium
           </h2>
           <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
-            Bayar lunas atau cicil {bersama.cicilan.jumlah} kali tanpa bunga. Kursi anak terkunci begitu bukti transfer
-            pertama diterima.
+            Isi kelasnya sama. Paket Premium menambahkan langganan AI selama satu semester, jadi kuota AI anak jauh lebih
+            banyak. Keduanya bisa dibayar lunas atau dicicil {bersama.cicilan.jumlah} kali tanpa bunga, dan kursi anak
+            terkunci begitu bukti transfer pertama diterima.
           </p>
         </div>
-        <div className="mx-auto mt-12 max-w-xl">
+        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 items-start gap-8 lg:grid-cols-2">
           <KartuPaketKelas
-            unggulan
-            ciri={{ ikon: Rocket, teks: 'Jago AI · Selama 1 Semester', warna: 'ungu' }}
-            nama={creator.nama}
+            ciri={{ ikon: Rocket, teks: 'Kelas Creator · 1 Semester', warna: 'ungu' }}
+            nama={paketCreator.regular.nama}
             hasil={creator.hasilAkhir}
             promo={{
               aktif: gelombang.aktif,
@@ -356,7 +358,7 @@ const KelasCreator = () => {
             harga={harga}
             durasi={creator.durasi}
             rincian={`${creator.jumlahPertemuan} pertemuan · ${creator.hari} · mulai ${pertamaLabel}`}
-            tombol={{ label: `Daftar ${creator.nama}`, to: LINK_FORMULIR, onKlik: () => handleDaftar('kartu_harga') }}
+            tombol={{ label: `Daftar ${paketCreator.regular.nama}`, to: LINK_FORMULIR, onKlik: () => handleDaftar('kartu_harga_regular') }}
             kursi={kursi}
             catatanKuota={`Kelas kecil, maks ${creator.kursi} anak`}
             fitur={[
@@ -368,7 +370,33 @@ const KelasCreator = () => {
               `Bisa dicicil ${bersama.cicilan.jumlah}x, ${rupiah(Math.round(harga / bersama.cicilan.jumlah))}/bulan`,
             ]}
             jadwal={jadwal}
-            jadwalAwalTerbuka
+            catatanJadwal={`Belajar ${creator.hari}, pukul ${creator.jam}, sepanjang semester ${bersama.semester.rentang}. Ada jeda di Februari dan Maret menyesuaikan libur sekolah.`}
+          />
+          <KartuPaketKelas
+            unggulan
+            lencana="Kuota AI lebih banyak"
+            ciri={{ ikon: Sparkles, teks: 'Kelas Creator + Langganan AI', warna: 'ungu' }}
+            nama={PREMIUM.nama}
+            hasil={`Semua isi ${paketCreator.regular.nama}, ditambah langganan AI paket MAX selama 1 semester (${PREMIUM.rentang}) supaya anak bisa berkarya lebih banyak di rumah.`}
+            promo={{
+              aktif: gelombang.aktif,
+              sisa: gelombang.sisa,
+              label: `Harga gelombang berakhir ${bersama.gelombang[1].labelSelesai}. Sesudahnya ${rupiah(creator.harga.normal + PREMIUM.tambahan)}.`,
+            }}
+            hargaNormal={creator.harga.normal + PREMIUM.tambahan}
+            harga={harga + PREMIUM.tambahan}
+            durasi={creator.durasi}
+            rincian={`${creator.jumlahPertemuan} pertemuan · ${creator.hari} · mulai ${pertamaLabel}`}
+            tombol={{ label: `Daftar ${PREMIUM.nama}`, to: LINK_FORMULIR_PREMIUM, onKlik: () => handleDaftar('kartu_harga_premium') }}
+            kursi={kursi}
+            catatanKuota={`Kelas kecil, maks ${creator.kursi} anak`}
+            fitur={[
+              `Semua isi ${paketCreator.regular.nama}`,
+              `Langganan AI paket MAX ${PREMIUM.bulan} bulan (${rupiah(PREMIUM.hargaBulanan)}/bulan, total ${rupiah(PREMIUM.tambahan)})`,
+              ...PREMIUM.fitur,
+              `Bisa dicicil ${bersama.cicilan.jumlah}x, ${rupiah(Math.round((harga + PREMIUM.tambahan) / bersama.cicilan.jumlah))}/bulan`,
+            ]}
+            jadwal={jadwal}
             catatanJadwal={`Belajar ${creator.hari}, pukul ${creator.jam}, sepanjang semester ${bersama.semester.rentang}. Ada jeda di Februari dan Maret menyesuaikan libur sekolah.`}
           />
         </div>
