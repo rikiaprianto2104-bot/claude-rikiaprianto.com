@@ -9,6 +9,7 @@ import BlogPost from './pages/BlogPost';
 import KelasFutureMakers from './pages/KelasFutureMakers';
 import KelasBelajarAI from './pages/KelasBelajarAI';
 import KelasExplorer from './pages/KelasExplorer';
+import KelasCreator from './pages/KelasCreator';
 import PanduanClaudeMetaAds from './pages/PanduanClaudeMetaAds';
 import BuatKodePanduan from './pages/BuatKodePanduan';
 import PendaftaranKelasExplorer from './pages/PendaftaranKelasExplorer';
@@ -50,6 +51,8 @@ function App() {
             />
             {/* Kelas Explorer: kelas 4 pertemuan, harga promo dengan hitung mundur. */}
             <Route path="/blog/kelas-explorer" element={<KelasExplorer />} />
+            {/* Kelas Creator: landing sendiri, 1 semester (Januari – Mei 2027). */}
+            <Route path="/blog/kelas-creator" element={<KelasCreator />} />
             {/* Panduan Claude AI x Meta Ads: sebagian isinya terkunci kode akses (server). */}
             <Route
               path="/blog/integrasi-claude-ai-meta-ads-facebook-ads"

@@ -20,19 +20,15 @@ import {
   Presentation,
   Wand2,
   Compass,
-  Rocket,
 } from 'lucide-react';
-import { kelasLanjutan as bersama, hargaPerAnak, rupiah } from '../data/kelasLanjutan';
+import { kelasLanjutan as bersama, rupiah } from '../data/kelasLanjutan';
 import { kelasExplorer as kelas } from '../data/kelasExplorer';
-import { KARYA_TAMPIL } from '../data/karyaFutureMakers';
 import HitungMundur from '../components/HitungMundur';
 import KartuPaketKelas from '../components/KartuPaketKelas';
-import KartuVideoTestimoni from '../components/KartuVideoTestimoni';
+import { Bagian, Label, SeksiTestimoni, SeksiSuasana, SeksiKarya, pasangKanonik } from '../components/LandingKelas';
 import { usePromoExplorer } from '../hooks/usePromoExplorer';
-import { useGelombang } from '../hooks/useGelombang';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { trackPixel, trackPixelOnce } from '../lib/metaPixel';
-import { ambilKursi } from '../lib/lanjutanApi';
 
 const LINK_FORMULIR = `/pendaftaran/${kelas.slug}`;
 const ikonPertemuan = [Wand2, Gamepad2, Clapperboard, Presentation];
@@ -41,18 +37,6 @@ const pixelContent = {
   content_name: 'Kelas Explorer Future Makers',
   content_category: 'Kelas Anak Berbayar',
 };
-
-const Bagian = ({ id, children, className = '' }) => (
-  <section id={id} className={`scroll-mt-24 py-16 ${className}`}>
-    <div className="mx-auto max-w-6xl px-6 lg:px-8">{children}</div>
-  </section>
-);
-
-const Label = ({ children }) => (
-  <span className="inline-block rounded-full bg-[#eef4ff] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563eb] dark:bg-[#2563eb]/10">
-    {children}
-  </span>
-);
 
 const TombolDaftar = ({ label = 'Daftar Kelas Explorer', className = '', onKlik, terang = false }) => (
   <Link
@@ -69,7 +53,9 @@ const TombolDaftar = ({ label = 'Daftar Kelas Explorer', className = '', onKlik,
   </Link>
 );
 
-// Orang tua yang belum siap mendaftar bisa bertanya dulu lewat WhatsApp.
+// Orang tua yang belum siap mendaftar bisa bertanya lewat WhatsApp. Tombolnya
+// sengaja hanya ada di bagian bawah halaman: orang tua membaca isi kelas dulu,
+// jadi pertanyaan yang masuk lebih sedikit dan lebih serius.
 const TAUTAN_TANYA = `https://wa.me/${bersama.whatsapp.number}?text=${encodeURIComponent(
   `Halo Kak Riki, saya mau tanya dulu soal Kelas Explorer (anak usia ${kelas.usia.min}-${kelas.usia.max} tahun, mulai ${kelas.mulaiLabel}). Boleh dibantu?`
 )}`;
@@ -90,26 +76,8 @@ const TombolTanya = ({ onKlik, className = '', terang = false }) => (
   </a>
 );
 
-const creator = bersama.kelas.find((k) => k.id === 'creator');
-
 const KelasExplorer = () => {
   const promo = usePromoExplorer();
-  // Kelas Creator punya promo dan hitung mundurnya sendiri (gelombang
-  // pendaftaran), terpisah dari promo Explorer.
-  const gelombang = useGelombang();
-  const hargaCreator = hargaPerAnak('creator', { promoAktif: gelombang.aktif });
-  // Sisa kursi Creator dari server yang sama dengan halaman Kelas Creator.
-  // null = belum/gagal dimuat, kartu tetap tampil tanpa bilah kursi.
-  const [kursiCreator, setKursiCreator] = useState(null);
-  useEffect(() => {
-    let hidup = true;
-    ambilKursi().then((hasil) => {
-      if (hidup && hasil && hasil.creator) setKursiCreator(hasil.creator);
-    });
-    return () => {
-      hidup = false;
-    };
-  }, []);
   const [ctaVisible, setCtaVisible] = useState(true);
   const viewContentSent = useRef(false);
 
@@ -142,15 +110,6 @@ const KelasExplorer = () => {
       ...pixelContent,
       content_type: 'buka_formulir',
       button_position: posisi,
-    });
-  }, []);
-
-  const handleDaftarCreator = useCallback(() => {
-    trackPixel('InitiateCheckout', {
-      content_name: 'Kelas Creator Future Makers',
-      content_category: 'Kelas Anak Berbayar',
-      content_type: 'buka_formulir',
-      button_position: 'kartu_creator_dari_explorer',
     });
   }, []);
 
@@ -242,21 +201,7 @@ const KelasExplorer = () => {
     jsonLd,
   });
 
-  useEffect(() => {
-    let tag = document.head.querySelector('link[rel="canonical"]');
-    const dibuatDiSini = !tag;
-    const nilaiAwal = tag ? tag.getAttribute('href') : null;
-    if (!tag) {
-      tag = document.createElement('link');
-      tag.setAttribute('rel', 'canonical');
-      document.head.appendChild(tag);
-    }
-    tag.setAttribute('href', kelas.seo.canonical);
-    return () => {
-      if (dibuatDiSini) tag.remove();
-      else tag.setAttribute('href', nilaiAwal);
-    };
-  }, []);
+  useEffect(() => pasangKanonik(kelas.seo.canonical), []);
 
   const fakta = [
     { icon: Users, label: 'Untuk anak', nilai: `Usia ${kelas.usia.min}–${kelas.usia.max} tahun` },
@@ -321,7 +266,6 @@ const KelasExplorer = () => {
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <TombolDaftar onKlik={() => handleDaftar('hero')} />
-                <TombolTanya onKlik={() => handleTanya('hero')} />
               </div>
               <a
                 href="#testimoni"
@@ -358,23 +302,22 @@ const KelasExplorer = () => {
         </div>
       </section>
 
-      {/* Daftar harga dua kelas: Explorer (pemula) dan Creator (1 semester) */}
+      {/* Harga Kelas Explorer */}
       <Bagian id="harga" className="bg-white dark:bg-[#0b1220]">
         <div className="mx-auto max-w-3xl text-center">
-          <Label>Pilih Kelas</Label>
+          <Label>Biaya Kelas</Label>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-4xl">
-            Dua Pilihan Kelas AI untuk Anak
+            Satu Kali Bayar, 4 Pertemuan
           </h2>
           <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
-            Baru mau mencoba? Mulai dari Explorer, cukup 4 pertemuan. Ingin anak benar-benar jago AI dan punya
-            portofolio? Pilih Creator, satu semester penuh. Setiap kelas punya promo dan batas waktunya sendiri.
+            Cocok untuk anak yang baru mau mencoba AI. Tanpa biaya tambahan, tanpa cicilan, dan kursi terkunci begitu
+            bukti transfer diterima.
           </p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="mx-auto mt-12 max-w-xl">
           <KartuPaketKelas
             unggulan
-            lencana="Mulai dari Sini"
             ciri={{ ikon: Compass, teks: 'Pemula · Hanya 4 Pertemuan', warna: 'hijau' }}
             nama="Kelas Explorer"
             hasil="Anak pulang membawa game buatannya sendiri dan mempresentasikannya di Demo Day di depan orang tua."
@@ -401,42 +344,6 @@ const KelasExplorer = () => {
             jadwalAwalTerbuka
             catatanJadwal={`Belajar setiap ${kelas.hari}, pukul ${kelas.jam}, empat pekan berturut-turut. Alamat lengkap dikirim lewat WhatsApp setelah pendaftaran dikonfirmasi.`}
           />
-
-          <KartuPaketKelas
-            ciri={{ ikon: Rocket, teks: 'Jago AI · Selama 1 Semester', warna: 'ungu' }}
-            nama={creator.nama}
-            hasil={creator.hasilAkhir}
-            promo={{
-              aktif: gelombang.aktif,
-              sisa: gelombang.sisa,
-              label: `Harga gelombang berakhir ${bersama.gelombang[1].labelSelesai}. Sesudahnya ${rupiah(creator.harga.normal)}.`,
-            }}
-            hargaNormal={creator.harga.normal}
-            harga={hargaCreator}
-            durasi={creator.durasi}
-            rincian={`${creator.jumlahPertemuan} pertemuan · ${creator.hari}`}
-            tombol={{ label: `Daftar ${creator.nama}`, to: `/pendaftaran/${creator.slugForm}`, onKlik: handleDaftarCreator }}
-            tautanDetail={{ label: 'Lihat detail lengkap Kelas Creator', to: `/blog/${bersama.slugLanding}` }}
-            kursi={kursiCreator}
-            catatanKuota={`Kelas kecil, maks ${creator.kursi} anak`}
-            fitur={[
-              'Membuat gambar, cerita, video, musik, dan mini project dengan berbagai AI',
-              ...creator.fasilitas,
-              `${creator.jumlahPertemuan} pertemuan dalam satu semester`,
-              `Belajar ${creator.hari}, pukul ${creator.jam}`,
-              'Akun AI berbayar, modul, dan sertifikat',
-              `Bisa dicicil ${bersama.cicilan.jumlah}x, ${rupiah(Math.round(hargaCreator / bersama.cicilan.jumlah))}/bulan`,
-            ]}
-            jadwal={bersama.jadwalKelas.creator}
-            catatanJadwal={`Belajar ${creator.hari}, pukul ${creator.jam}, sepanjang semester ${bersama.semester.rentang}. Ada jeda di Februari dan Maret menyesuaikan libur sekolah.`}
-          />
-        </div>
-
-        <div className="mx-auto mt-10 flex max-w-xl flex-col items-center gap-3 text-center">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Masih bingung memilih kelas yang cocok untuk anak? Tanyakan dulu, gratis.
-          </p>
-          <TombolTanya onKlik={() => handleTanya('pilih_kelas')} />
         </div>
       </Bagian>
 
@@ -481,105 +388,26 @@ const KelasExplorer = () => {
         </div>
       </Bagian>
 
-      {/* Testimoni video */}
-      <Bagian id="testimoni" className="bg-white dark:bg-[#0b1220]">
-        <div className="max-w-2xl">
-          <Label>Testimoni</Label>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-4xl">
-            Kata Orang Tua Setelah Demo Day
-          </h2>
-          <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
-            Video ini direkam langsung di Demo Day, saat anak-anak menampilkan karyanya di depan orang tua.
-          </p>
-        </div>
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {kelas.testimoni.map((t) => (
-            <KartuVideoTestimoni
-              key={t.src}
-              item={t}
-              onPutar={(nama) =>
-                trackPixel('ViewContent', {
-                  ...pixelContent,
-                  content_type: 'putar_testimoni',
-                  content_ids: [nama],
-                })
-              }
-            />
-          ))}
-        </div>
-      </Bagian>
+      <SeksiTestimoni
+        className="bg-white dark:bg-[#0b1220]"
+        judul="Kata Orang Tua Setelah Demo Day"
+        deskripsi="Video ini direkam langsung di Demo Day, saat anak-anak menampilkan karyanya di depan orang tua."
+        onPutar={(nama) =>
+          trackPixel('ViewContent', { ...pixelContent, content_type: 'putar_testimoni', content_ids: [nama] })
+        }
+      />
 
-      {/* Suasana kelas */}
-      <Bagian id="suasana-kelas" className="bg-slate-50 dark:bg-white/[0.02]">
-        <div className="max-w-2xl">
-          <Label>Suasana Kelas</Label>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-4xl">
-            Seperti Ini Kelas AI Anak Kami Berjalan
-          </h2>
-          <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
-            Bukan kelas ceramah. Setiap anak memegang laptopnya sendiri, didampingi Coach dan Miss, dan langsung
-            mencoba sampai karyanya jadi.
-          </p>
-        </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3">
-          {bersama.foto.slice(1).map((f) => (
-            <img
-              key={f.src}
-              src={f.src}
-              width={f.w}
-              height={f.h}
-              alt={f.alt}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/3] w-full rounded-2xl object-cover shadow-sm"
-            />
-          ))}
-        </div>
-      </Bagian>
+      <SeksiSuasana
+        className="bg-slate-50 dark:bg-white/[0.02]"
+        judul="Seperti Ini Kelas AI Anak Kami Berjalan"
+        deskripsi="Bukan kelas ceramah. Setiap anak memegang laptopnya sendiri, didampingi Coach dan Miss, dan langsung mencoba sampai karyanya jadi."
+      />
 
-      {/* Karya anak */}
-      <Bagian id="karya-anak" className="bg-white dark:bg-[#0b1220]">
-        <div className="max-w-2xl">
-          <Label>Bukti Nyata</Label>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-4xl">
-            Game Buatan Anak-anak Kelas Sebelumnya
-          </h2>
-          <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
-            Semua game di bawah ini dibuat sendiri oleh peserta Future Makers dengan bantuan AI. Klik salah satu
-            dan mainkan bersama si kecil.
-          </p>
-        </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {KARYA_TAMPIL.map((item) => (
-            <a
-              key={item.nomor}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Mainkan game karya ${item.nama}`}
-              className="group relative block aspect-square overflow-hidden rounded-2xl shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#2563eb]/25"
-            >
-              <img
-                src={item.cover}
-                alt={`Game buatan ${item.nama}, peserta kelas AI anak Yogyakarta`}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-sm transition-opacity group-hover:opacity-0"
-              >
-                <Play size={14} className="ml-0.5 fill-current" />
-              </span>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/90 to-transparent p-3 pt-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <span className="block text-sm font-bold text-white">{item.nama}</span>
-                <span className="block text-[11px] text-white/70">{item.nomor}</span>
-              </span>
-            </a>
-          ))}
-        </div>
-      </Bagian>
+      <SeksiKarya
+        className="bg-white dark:bg-[#0b1220]"
+        judul="Game Buatan Anak-anak Kelas Sebelumnya"
+        deskripsi="Semua game di bawah ini dibuat sendiri oleh peserta Future Makers dengan bantuan AI. Klik salah satu dan mainkan bersama si kecil."
+      />
 
       {/* Coach & cara daftar */}
       <Bagian id="mentor" className="bg-slate-50 dark:bg-white/[0.02]">
@@ -734,16 +562,6 @@ const KelasExplorer = () => {
               <span className="font-semibold text-[#2563eb]">{rupiah(promo.harga)}</span>
             </p>
           </div>
-          <a
-            href={TAUTAN_TANYA}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => handleTanya('bar_mobile')}
-            aria-label="Tanya di WhatsApp"
-            className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white"
-          >
-            <MessageCircle size={22} />
-          </a>
           <Link
             to={LINK_FORMULIR}
             onClick={() => handleDaftar('bar_mobile')}
